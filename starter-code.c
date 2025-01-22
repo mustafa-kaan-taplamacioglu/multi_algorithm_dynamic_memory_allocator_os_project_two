@@ -4,11 +4,52 @@
 #include <string.h>
 
 
+typedef struct Block {
+    int start;
+    int size;
+    int is_free; // 1 if free, 0 if allocated
+    char pid[10]; // Process ID, empty if free
+    struct Block *next;
+} Block;
+
+Block *head = NULL; // Head of the memory block list
+
+void InitializeMemory(int size) {
+    head = (Block *)malloc(sizeof(Block));
+    head->start = 0;
+    head->size = size;
+    head->is_free = 1;
+    strcpy(head->pid, "");
+    head->next = NULL;
+    printf("HOLE INITIALIZED AT ADDRESS %d WITH %d BYTES\n", head->start, head->size);
+}
+
 
 
 void Allocate(char* PID, int size, char *type){
 
 /* TODO*/
+    Block *current = head;
+    while (current) {
+        if (current->is_free && current->size >= size) {
+            if (current->size > size) {
+                Block *new_block = (Block *)malloc(sizeof(Block));
+                new_block->start = current->start + size;
+                new_block->size = current->size - size;
+                new_block->is_free = 1;
+                strcpy(new_block->pid, "");
+                new_block->next = current->next;
+                current->next = new_block;
+            }
+            current->size = size;
+            current->is_free = 0;
+            strcpy(current->pid, PID);
+            printf("ALLOCATED %d BYTES TO PROCESS %s\n", size, PID);
+            return;
+        }
+        current = current->next;
+    }
+    printf("ERROR: Not enough memory to allocate %d bytes for process %s\n", size, PID);
 
 /*
 Allocates memory from a hole to a process based on the algorithm chosen.
