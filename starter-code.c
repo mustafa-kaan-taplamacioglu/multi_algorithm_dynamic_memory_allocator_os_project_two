@@ -61,7 +61,25 @@ Type = 'F' for first fit, 'B' for best fit, 'W' for worst fit.
 void Deallocate(char* PID){
 
 /* TODO*/
+Block *current = head;
+    while (current) {
+        if (!current->is_free && strcmp(current->pid, PID) == 0) {
+            current->is_free = 1;
+            strcpy(current->pid, "");
+            printf("DEALLOCATED MEMORY FOR PROCESS %s\n", PID);
 
+            // Merge adjacent free blocks
+            if (current->next && current->next->is_free) {
+                current->size += current->next->size;
+                Block *temp = current->next;
+                current->next = temp->next;
+                free(temp);
+            }
+            return;
+        }
+        current = current->next;
+    }
+    printf("ERROR: Process %s not found\n", PID);
 /*
 Deallocates memory from a process to a hole.
 If the hole is adjacent to another hole, the hole is merged with it.
