@@ -90,7 +90,15 @@ If the hole is adjacent to another hole, the hole is merged with it.
 void Status(){
 
 /* TODO*/
-
+    Block *current = head;
+    while (current) {
+        if (current->is_free) {
+            printf("Addresses [%d:%d] Unused\n", current->start, current->start + current->size - 1);
+        } else {
+            printf("Addresses [%d:%d] Process %s\n", current->start, current->start + current->size - 1, current->pid);
+        }
+        current = current->next;
+    }
 /*
 Prints the status of the memory manager.
 Includes each hole / process address, the amount of free memory, and the amount of allocated memory.
