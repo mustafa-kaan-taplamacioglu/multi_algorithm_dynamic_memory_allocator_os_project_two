@@ -109,7 +109,46 @@ Includes each hole / process address, the amount of free memory, and the amount 
 void Compact(){
 
 /* TODO*/
+int free_memory = 0;
+    Block *current = head;
+    Block *last_allocated = NULL;
 
+    while (current) {
+        if (current->is_free) {
+            free_memory += current->size;
+        } else {
+            if (last_allocated) {
+                last_allocated->next = current;
+                current->start = last_allocated->start + last_allocated->size;
+            } else {
+                head = current;
+                current->start = 0;
+            }
+            last_allocated = current;
+        }
+        current = current->next;
+    }
+
+    if (last_allocated) {
+        last_allocated->next = NULL;
+    }
+
+    if (free_memory > 0) {
+        Block *new_hole = (Block *)malloc(sizeof(Block));
+        new_hole->start = last_allocated ? last_allocated->start + last_allocated->size : 0;
+        new_hole->size = free_memory;
+        new_hole->is_free = 1;
+        strcpy(new_hole->pid, "");
+        new_hole->next = NULL;
+
+        if (last_allocated) {
+            last_allocated->next = new_hole;
+        } else {
+            head = new_hole;
+        }
+    }
+
+    printf("MEMORY COMPACTED\n");
 /*
 Compacts the memory manager by shifting all current processes addresses to the top and combining all holes into one larger hole.
 */
