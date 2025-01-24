@@ -25,32 +25,49 @@ void InitializeMemory(int size) {
 }
 
 
-
 void Allocate(char* PID, int size, char *type){
 
 /* TODO*/
     Block *current = head;
+    Block *best_fit = NULL;
+    Block *worst_fit = NULL;
+    Block *first_fit = NULL;
+
     while (current) {
         if (current->is_free && current->size >= size) {
-            if (current->size > size) {
-                Block *new_block = (Block *)malloc(sizeof(Block));
-                new_block->start = current->start + size;
-                new_block->size = current->size - size;
-                new_block->is_free = 1;
-                strcpy(new_block->pid, "");
-                new_block->next = current->next;
-                current->next = new_block;
-            }
-            current->size = size;
-            current->is_free = 0;
-            strcpy(current->pid, PID);
-            printf("ALLOCATED %d BYTES TO PROCESS %s\n", size, PID);
-            return;
+            if (!first_fit) first_fit = current;
+            if (!best_fit || current->size < best_fit->size) best_fit = current;
+            if (!worst_fit || current->size > worst_fit->size) worst_fit = current;
         }
         current = current->next;
     }
-    printf("ERROR: Not enough memory to allocate %d bytes for process %s\n", size, PID);
 
+    Block *chosen = NULL;
+    if (strcmp(type, "F") == 0) {
+        chosen = first_fit;
+    } else if (strcmp(type, "B") == 0) {
+        chosen = best_fit;
+    } else if (strcmp(type, "W") == 0) {
+        chosen = worst_fit;
+    }
+
+    if (chosen) {
+        if (chosen->size > size) {
+            Block *new_block = (Block *)malloc(sizeof(Block));
+            new_block->start = chosen->start + size;
+            new_block->size = chosen->size - size;
+            new_block->is_free = 1;
+            strcpy(new_block->pid, "");
+            new_block->next = chosen->next;
+            chosen->next = new_block;
+        }
+        chosen->size = size;
+        chosen->is_free = 0;
+        strcpy(chosen->pid, PID);
+        printf("ALLOCATED %d BYTES TO PROCESS %s\n", size, PID);
+    } else {
+        printf("ERROR: Not enough memory to allocate %d bytes for process %s\n", size, PID);
+    }
 /*
 Allocates memory from a hole to a process based on the algorithm chosen.
 Type = 'F' for first fit, 'B' for best fit, 'W' for worst fit.
@@ -61,7 +78,7 @@ Type = 'F' for first fit, 'B' for best fit, 'W' for worst fit.
 void Deallocate(char* PID){
 
 /* TODO*/
-Block *current = head;
+    Block *current = head;
     while (current) {
         if (!current->is_free && strcmp(current->pid, PID) == 0) {
             current->is_free = 1;
@@ -109,7 +126,7 @@ Includes each hole / process address, the amount of free memory, and the amount 
 void Compact(){
 
 /* TODO*/
-int free_memory = 0;
+    int free_memory = 0;
     Block *current = head;
     Block *last_allocated = NULL;
 
@@ -170,14 +187,21 @@ Prints an error message to the screen.
 int main(int argc, char *argv[]) {
 	
 	/* TODO: fill the line below with your names and ids */
-	printf(" Group Name: cem-kaan  \n Student(s) Name: cem guven, mustafa kaan taplamacioglu \n Student(s) ID: 75957 / 81147");
+	printf(" Group Name: kaan-cem  \n Student(s) Name: cemguven \n Student(s) ID: 75957");
     
     // initialize first hole
     if(argc == 2) {
         
 		/* TODO */
+        int size = atoi(argv[1]);
+        if (size > 0) {
+            InitializeMemory(size);
+        } else {
+            printError("ERROR: Memory size must be a positive integer.");
+            return 1;
+        }
         
-		printf("HOLE INITIALIZED AT ADDRESS %d WITH %d BYTES\n",/* TODO*/, /* TODO*/);
+		//printf("HOLE INITIALIZED AT ADDRESS %d WITH %d BYTES\n",/* TODO*/, /* TODO*/);
     }
     else {
         printError("ERROR Invalid number of arguments.\n");
@@ -208,8 +232,8 @@ int main(int argc, char *argv[]) {
         
         // RQ (Require Memory / Allocate): Needs 4 arguments and must check if they are valid arguments
         if(strcmp(arguments[0], "rq") == 0){
-            if(  /* TODO */  ){
-                Allocate(  /* TODO*/  );
+            if(  /* TODO */  tokenCount == 4){
+                Allocate(  /* TODO*/ arguments[1], atoi(arguments[2]), arguments[3]);
             }
             else{
                 printError("ERROR Expected expression: RQ \"PID\" \"Bytes\" \"Algorithm\".");
@@ -217,8 +241,8 @@ int main(int argc, char *argv[]) {
         }
         // RL (Release Memory / Deallocate): Needs 2 arguments and must check if they are valid arguments
         else if(strcmp(arguments[0], "rl") == 0){
-            if(  /* TODO */  ){
-                Deallocate(  /* TODO */  );
+            if(  /* TODO */  tokenCount == 2){
+                Deallocate(  /* TODO */ arguments[1]);
             }
             else{
                 printError("ERROR Expected expression: RL \"PID\".");
@@ -226,7 +250,7 @@ int main(int argc, char *argv[]) {
         }
         // STATUS: Needs 1 argument
         else if(strcmp(arguments[0], "status") == 0){
-            if(  /* TODO*/  ){
+            if(  /* TODO*/  tokenCount == 1){
                 Status();
             }
             else{
@@ -235,10 +259,10 @@ int main(int argc, char *argv[]) {
         }
         // C (Compact): Needs 1 argument
         else if(strcmp(arguments[0], "c") == 0){
-            if(  /* TODO*/  ){
+            if(  /* TODO*/  tokenCount == 1){
 				
                 /* TODO*/
-            
+                Compact();
 			}
             else{
                 printError("ERROR Expected expression: C.");
