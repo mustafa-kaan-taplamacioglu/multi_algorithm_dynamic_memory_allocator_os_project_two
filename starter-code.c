@@ -231,7 +231,7 @@ int main(int argc, char *argv[]) {
         }
         
         // RQ (Require Memory / Allocate): Needs 4 arguments and must check if they are valid arguments
-        if(strcmp(arguments[0], "rq") == 0){
+        if(strcmp(arguments[0], "RQ") == 0){
             if(  /* TODO */  tokenCount == 4){
                 Allocate(  /* TODO*/ arguments[1], atoi(arguments[2]), arguments[3]);
             }
@@ -240,7 +240,7 @@ int main(int argc, char *argv[]) {
             }
         }
         // RL (Release Memory / Deallocate): Needs 2 arguments and must check if they are valid arguments
-        else if(strcmp(arguments[0], "rl") == 0){
+        else if(strcmp(arguments[0], "RL") == 0){
             if(  /* TODO */  tokenCount == 2){
                 Deallocate(  /* TODO */ arguments[1]);
             }
@@ -249,7 +249,7 @@ int main(int argc, char *argv[]) {
             }
         }
         // STATUS: Needs 1 argument
-        else if(strcmp(arguments[0], "status") == 0){
+        else if(strcmp(arguments[0], "STAT") == 0){
             if(  /* TODO*/  tokenCount == 1){
                 Status();
             }
@@ -258,7 +258,7 @@ int main(int argc, char *argv[]) {
             }
         }
         // C (Compact): Needs 1 argument
-        else if(strcmp(arguments[0], "c") == 0){
+        else if(strcmp(arguments[0], "C") == 0){
             if(  /* TODO*/  tokenCount == 1){
 				
                 /* TODO*/
